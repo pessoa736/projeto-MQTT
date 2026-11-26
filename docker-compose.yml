@@ -1,0 +1,38 @@
+
+
+
+
+services:
+
+  broker:
+    build:
+      context: ./broker/
+      dockerfile: dockerfile
+    volumes:
+      - ./broker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    ports:
+      - "1883:1883"
+
+  consumidor:
+    build:
+      context: ./consumidor/
+      dockerfile: dockerfile
+    volumes:
+      - ./consumidor/:/consumidor
+    ports:
+      - "1883:1883"
+
+  produtor:
+    build:
+      context: ./produtor/
+      dockerfile: dockerfile
+    volumes:
+      - ./produtor/:/produtor
+    ports:
+      - "1883:1883"
+
+
+
+networks:
+  rede:
+    driver: bridge

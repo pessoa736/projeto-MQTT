@@ -1,0 +1,11 @@
+FROM node:lts-alpine
+
+WORKDIR /app
+RUN apk install npm nodejs
+RUN npm init
+RUN npm install -g mqtt --save
+
+COPY . .
+
+
+CMD [ "node", "index.js" ]
