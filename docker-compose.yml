@@ -4,35 +4,39 @@
 
 services:
 
-  broker:
-    build:
-      context: ./broker/
-      dockerfile: dockerfile
+  mosquitto:
+    image: eclipse-mosquitto:2
     volumes:
-      - ./broker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
     ports:
       - "1883:1883"
 
-  consumidor:
+    networks:
+     - "rede-mqtt"
+
+  client2:
     build:
-      context: ./consumidor/
+      context: ./client/
       dockerfile: dockerfile
     volumes:
-      - ./consumidor/:/consumidor
-    ports:
-      - "1883:1883"
+      - ./client/:/app
+    networks:
+     - "rede-mqtt"
+    tty: true
+    
 
-  produtor:
+  client1:
     build:
-      context: ./produtor/
+      context: ./client/
       dockerfile: dockerfile
     volumes:
-      - ./produtor/:/produtor
-    ports:
-      - "1883:1883"
-
+      - ./client/:/app
+    networks:
+     - "rede-mqtt"
+    tty: true
+    
 
 
 networks:
-  rede:
+  rede-mqtt:
     driver: bridge
