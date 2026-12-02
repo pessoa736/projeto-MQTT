@@ -1,7 +1,3 @@
-
-
-
-
 services:
 
   mosquitto:
@@ -10,31 +6,26 @@ services:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
     ports:
       - "1883:1883"
-
     networks:
      - "rede-mqtt"
 
-  client2:
-    build:
-      context: ./client/
-      dockerfile: dockerfile
-    volumes:
-      - ./client/:/app
-    networks:
-     - "rede-mqtt"
-    tty: true
-    
-
+  # O cliente roda o chat dentro do ttyd. O "ports" é o que faltava:
+  # sem ele a porta do ttyd só existia dentro da rede do Docker.
+  # Cada aba que abrir http://IP_DA_MAQUINA:7681 vira um cliente MQTT novo,
+  # então um único serviço atende a turma inteira.
   client1:
     build:
       context: ./client/
       dockerfile: dockerfile
     volumes:
       - ./client/:/app
+      - /app/node_modules   # impede o bind mount de esconder o node_modules da imagem
+    ports:
+      - "7681:7681"
+    depends_on:
+      - mosquitto
     networks:
      - "rede-mqtt"
-    tty: true
-    
 
 
 networks:

@@ -1,11 +1,18 @@
 FROM node:slim
 
+
+ARG TARGETARCH
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+ && case "$TARGETARCH" in arm64) A=aarch64 ;; *) A=x86_64 ;; esac \
+ && curl -fsSL -o /usr/local/bin/ttyd "https://github.com/tsl0922/ttyd/releases/latest/download/ttyd.$A" \
+ && chmod +x /usr/local/bin/ttyd \
+ && apt-get purge -y curl && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
-COPY . /app/
 
+COPY package*.json ./
+RUN npm install --omit=dev
 
-RUN npm install mqtt
-RUN npm i
+COPY . .
 
-
-
+CMD ["ttyd", "-W", "-p", "7681", "node", "index.ts"]
